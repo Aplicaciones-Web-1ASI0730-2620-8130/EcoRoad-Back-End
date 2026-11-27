@@ -12,20 +12,37 @@ public static class ComplianceReportDocument
             "EcoRoad compliance report",
             "Id: " + view.Id,
             "Scope: " + view.Scope,
-            "Subject: " + view.SubjectId,
+            "Project or subject ID: " + view.SubjectId,
             "Requested by: " + view.RequestedBy,
             "Status: " + view.Status,
             "Requested at: " + view.RequestedAt.ToString("O"),
             "Generated at: " + (view.GeneratedAt?.ToString("O") ?? string.Empty),
-            "Monitoring records: " + view.MonitoringRecordIds.Count,
-            "Alerts: " + view.AlertIds.Count,
-            "Incidents: " + view.IncidentIds.Count,
-            "Field evidence: " + view.FieldEvidenceIds.Count,
             "SHA-256: " + view.ContentHash,
-            "Digital signature: " + view.DigitalSignature
-        };
+            "Signature text: " + view.DigitalSignature,
+            "Period and source details are not stored in this report.",
+            "This document does not certify regulatory compliance."
+        }
+        .Concat(SourceLines("Monitoring records", view.MonitoringRecordIds))
+        .Concat(SourceLines("Alerts", view.AlertIds))
+        .Concat(SourceLines("Incidents", view.IncidentIds))
+        .Concat(SourceLines("Field evidence", view.FieldEvidenceIds))
+        .ToArray();
 
         return SimplePdf.Create(lines);
+    }
+
+    private static IEnumerable<string> SourceLines(string name, IReadOnlyList<string> ids)
+    {
+        yield return name + ": " + ids.Count;
+        foreach (var id in ids.Take(3))
+        {
+            yield return "  ID: " + id;
+        }
+
+        if (ids.Count > 3)
+        {
+            yield return "  ... and " + (ids.Count - 3) + " more IDs in the stored report.";
+        }
     }
 
     private static class SimplePdf
