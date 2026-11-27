@@ -1,4 +1,5 @@
 using EcoRoad.Iam.Domain.Model.Aggregates;
+using EcoRoad.Iam.Domain.Model.ValueObjects;
 using EcoRoad.Iam.Interfaces.Rest.Resources;
 
 namespace EcoRoad.Iam.Interfaces.Rest.Transform;
@@ -21,7 +22,7 @@ public static class InvitationResourceFromEntityAssembler
             invitation.Name,
             invitation.Email,
             invitation.Role,
-            invitation.Status,
+            invitation.IsExpired(DateTime.UtcNow) ? InvitationStatus.Expired : invitation.Status,
             invitation.InvitedByUserId,
             invitation.ExpiresAt,
             invitation.AcceptedAt,
