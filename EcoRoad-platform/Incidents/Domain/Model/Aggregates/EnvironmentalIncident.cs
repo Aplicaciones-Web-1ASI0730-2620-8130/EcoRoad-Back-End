@@ -230,10 +230,12 @@ public class EnvironmentalIncident : IAuditableEntity
     /// <param name="registeredByUserId">Identifier of the user that records it.</param>
     /// <param name="now">Current UTC date and time.</param>
     /// <returns>The new field evidence.</returns>
-    public FieldEvidence RecordFieldEvidence(string notes, string? fileUrl, string registeredByUserId, DateTime now)
+    public FieldEvidence RecordFieldEvidence(string notes, string? fileUrl, string registeredByUserId, DateTime now,
+        string? fileName = null, string? contentType = null, byte[]? fileData = null, string? sha256 = null)
     {
         EnsureRemediationInProgress("Field evidence requires an assigned incident.");
-        var evidence = new FieldEvidence(Id, notes, fileUrl, registeredByUserId, now);
+        var evidence = new FieldEvidence(Id, notes, fileUrl, registeredByUserId, now,
+            fileName, contentType, fileData, sha256);
         _fieldEvidences.Add(evidence);
         return evidence;
     }

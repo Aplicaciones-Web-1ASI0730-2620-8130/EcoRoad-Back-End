@@ -885,6 +885,11 @@ namespace EcoRoad.Shared.Infrastructure.Persistence.EntityFrameworkCore.Migratio
 
             modelBuilder.Entity("EcoRoad.Incidents.Domain.Model.Entities.FieldEvidence", b =>
                 {
+                    b.Property<string>("ContentType")
+                        .HasMaxLength(40)
+                        .HasColumnType("varchar(40)")
+                        .HasColumnName("content_type");
+
                     b.Property<string>("Id")
                         .HasMaxLength(36)
                         .HasColumnType("varchar(36)")
@@ -898,6 +903,15 @@ namespace EcoRoad.Shared.Infrastructure.Persistence.EntityFrameworkCore.Migratio
                         .HasMaxLength(500)
                         .HasColumnType("varchar(500)")
                         .HasColumnName("file_url");
+
+                    b.Property<byte[]>("FileData")
+                        .HasColumnType("mediumblob")
+                        .HasColumnName("file_data");
+
+                    b.Property<string>("FileName")
+                        .HasMaxLength(120)
+                        .HasColumnType("varchar(120)")
+                        .HasColumnName("file_name");
 
                     b.Property<string>("IncidentId")
                         .IsRequired()
@@ -920,6 +934,11 @@ namespace EcoRoad.Shared.Infrastructure.Persistence.EntityFrameworkCore.Migratio
                         .HasMaxLength(36)
                         .HasColumnType("varchar(36)")
                         .HasColumnName("registered_by_user_id");
+
+                    b.Property<string>("Sha256")
+                        .HasMaxLength(64)
+                        .HasColumnType("char(64)")
+                        .HasColumnName("sha256");
 
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("datetime")

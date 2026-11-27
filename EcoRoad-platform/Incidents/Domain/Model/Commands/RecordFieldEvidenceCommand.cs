@@ -11,4 +11,8 @@ public record RecordFieldEvidenceCommand(
     string IncidentId,
     string Notes,
     string? FileUrl,
-    string RegisteredBy);
+    string RegisteredBy,
+    string? FileName = null,
+    string? ContentType = null,
+    byte[]? FileData = null,
+    string? Sha256 = null);

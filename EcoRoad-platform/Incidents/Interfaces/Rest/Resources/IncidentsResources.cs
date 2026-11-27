@@ -87,7 +87,8 @@ public record CorrectiveActionResource(
 /// <param name="FileUrl">Address of the uploaded file.</param>
 /// <param name="RegisteredByUserId">User that recorded it.</param>
 /// <param name="RecordedAt">UTC date when it was recorded.</param>
-public record FieldEvidenceResource(string Id, string Notes, string? FileUrl, string RegisteredByUserId, DateTime RecordedAt);
+public record FieldEvidenceResource(string Id, string Notes, string? FileUrl, string RegisteredByUserId,
+    DateTime RecordedAt, string? FileName, string? ContentType, string? Sha256);
 
 /// <summary>
 /// Incident returned by the API, with its corrective actions and evidence.

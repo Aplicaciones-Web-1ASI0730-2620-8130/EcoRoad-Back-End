@@ -78,7 +78,8 @@ public class EnvironmentalIncidentCommandService : IEnvironmentalIncidentCommand
     public async Task<FieldEvidence> Handle(RecordFieldEvidenceCommand command, CancellationToken cancellationToken = default)
     {
         var incident = await FindIncidentAsync(command.IncidentId, cancellationToken);
-        var evidence = incident.RecordFieldEvidence(command.Notes, command.FileUrl, command.RegisteredBy, DateTime.UtcNow);
+        var evidence = incident.RecordFieldEvidence(command.Notes, command.FileUrl, command.RegisteredBy, DateTime.UtcNow,
+            command.FileName, command.ContentType, command.FileData, command.Sha256);
         await _unitOfWork.CompleteAsync(cancellationToken);
 
         _logger.LogInformation("Evidence {EvidenceId} recorded for incident {IncidentId}.", evidence.Id, incident.Id);

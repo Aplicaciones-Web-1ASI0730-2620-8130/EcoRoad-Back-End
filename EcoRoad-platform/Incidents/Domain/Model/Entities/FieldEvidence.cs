@@ -25,12 +25,17 @@ public class FieldEvidence : IAuditableEntity
     /// <param name="fileUrl">Optional address of the uploaded file.</param>
     /// <param name="registeredByUserId">Identifier of the user that records it.</param>
     /// <param name="now">Current UTC date and time.</param>
-    internal FieldEvidence(string incidentId, string notes, string? fileUrl, string registeredByUserId, DateTime now)
+    internal FieldEvidence(string incidentId, string notes, string? fileUrl, string registeredByUserId, DateTime now,
+        string? fileName = null, string? contentType = null, byte[]? fileData = null, string? sha256 = null)
     {
         Id = Guid.NewGuid().ToString();
         IncidentId = incidentId;
         Notes = IncidentsRules.Require(notes, "Notes", 1000, "EVIDENCE_REQUIRED");
         FileUrl = IncidentsRules.OptionalFileUrl(fileUrl);
+        FileName = fileName;
+        ContentType = contentType;
+        FileData = fileData;
+        Sha256 = sha256;
         RegisteredByUserId = IncidentsRules.Require(registeredByUserId, "Registered by", 36, "INVALID_EVIDENCE");
         RecordedAt = now;
     }
@@ -46,6 +51,18 @@ public class FieldEvidence : IAuditableEntity
 
     /// <summary>Gets the address of the uploaded file, if any.</summary>
     public string? FileUrl { get; private set; }
+
+    /// <summary>Original file name of an uploaded attachment.</summary>
+    public string? FileName { get; private set; }
+
+    /// <summary>Validated MIME type of the attachment.</summary>
+    public string? ContentType { get; private set; }
+
+    /// <summary>Attachment bytes persisted with this evidence in MySQL.</summary>
+    public byte[]? FileData { get; private set; }
+
+    /// <summary>SHA-256 digest of the persisted bytes.</summary>
+    public string? Sha256 { get; private set; }
 
     /// <summary>Gets the description of what the evidence shows.</summary>
     public string Notes { get; private set; } = string.Empty;

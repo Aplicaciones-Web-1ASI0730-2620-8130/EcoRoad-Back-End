@@ -39,6 +39,25 @@ public class FieldEvidenceConfiguration : IEntityTypeConfiguration<FieldEvidence
             .HasColumnType("varchar(500)")
             .HasMaxLength(500);
 
+        builder.Property(evidence => evidence.FileName)
+            .HasColumnName("file_name")
+            .HasColumnType("varchar(120)")
+            .HasMaxLength(120);
+
+        builder.Property(evidence => evidence.ContentType)
+            .HasColumnName("content_type")
+            .HasColumnType("varchar(40)")
+            .HasMaxLength(40);
+
+        builder.Property(evidence => evidence.FileData)
+            .HasColumnName("file_data")
+            .HasColumnType("mediumblob");
+
+        builder.Property(evidence => evidence.Sha256)
+            .HasColumnName("sha256")
+            .HasColumnType("char(64)")
+            .HasMaxLength(64);
+
         builder.Property(evidence => evidence.Notes)
             .HasColumnName("notes")
             .HasColumnType("varchar(1000)")

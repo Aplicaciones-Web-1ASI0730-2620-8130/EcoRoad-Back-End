@@ -71,7 +71,10 @@ public static class IncidentResourceAssembler
             evidence.Notes,
             evidence.FileUrl,
             evidence.RegisteredByUserId,
-            evidence.RecordedAt);
+            evidence.RecordedAt,
+            evidence.FileName,
+            evidence.ContentType,
+            evidence.Sha256);
     }
 
     /// <summary>
