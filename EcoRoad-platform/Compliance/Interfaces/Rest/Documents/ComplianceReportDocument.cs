@@ -9,7 +9,8 @@ public static class ComplianceReportDocument
     {
         var lines = new[]
         {
-            "EcoRoad compliance report",
+            "EcoRoad audit report structure",
+            "1. Report identification",
             "Id: " + view.Id,
             "Scope: " + view.Scope,
             "Project or subject ID: " + view.SubjectId,
@@ -17,15 +18,20 @@ public static class ComplianceReportDocument
             "Status: " + view.Status,
             "Requested at: " + view.RequestedAt.ToString("O"),
             "Generated at: " + (view.GeneratedAt?.ToString("O") ?? string.Empty),
-            "SHA-256: " + view.ContentHash,
-            "Signature text: " + view.DigitalSignature,
-            "Period and source details are not stored in this report.",
-            "This document does not certify regulatory compliance."
+            "2. Evidence inventory"
         }
         .Concat(SourceLines("Monitoring records", view.MonitoringRecordIds))
         .Concat(SourceLines("Alerts", view.AlertIds))
         .Concat(SourceLines("Incidents", view.IncidentIds))
         .Concat(SourceLines("Field evidence", view.FieldEvidenceIds))
+        .Concat(new[]
+        {
+            "3. Integrity and review limitations",
+            "SHA-256 of source references: " + view.ContentHash,
+            "Signature text (not cryptographically verified): " + view.DigitalSignature,
+            "Period, source details and work fronts are not stored in this report.",
+            "This document does not certify regulatory compliance."
+        })
         .ToArray();
 
         return SimplePdf.Create(lines);
@@ -33,7 +39,7 @@ public static class ComplianceReportDocument
 
     private static IEnumerable<string> SourceLines(string name, IReadOnlyList<string> ids)
     {
-        yield return name + ": " + ids.Count;
+        yield return name + ": " + (ids.Count == 0 ? "not provided" : ids.Count.ToString());
         foreach (var id in ids.Take(3))
         {
             yield return "  ID: " + id;
