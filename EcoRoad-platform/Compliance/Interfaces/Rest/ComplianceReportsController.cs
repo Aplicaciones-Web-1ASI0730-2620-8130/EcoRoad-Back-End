@@ -5,6 +5,8 @@ using EcoRoad.Compliance.Domain.Model.Queries;
 using EcoRoad.Compliance.Interfaces.Rest.Documents;
 using EcoRoad.Compliance.Interfaces.Rest.Resources;
 using EcoRoad.Compliance.Interfaces.Rest.Transform;
+using EcoRoad.Iam.Domain.Model.ValueObjects;
+using EcoRoad.Iam.Infrastructure.Pipeline.Middleware.Attributes;
 using Microsoft.AspNetCore.Mvc;
 
 namespace EcoRoad.Compliance.Interfaces.Rest;
@@ -75,6 +77,7 @@ public class ComplianceReportsController : ControllerBase
     }
 
     [HttpGet("{reportId}/document")]
+    [Authorize(Permission.GenerateReports)]
     public async Task<IActionResult> DownloadComplianceReport(string reportId, CancellationToken cancellationToken)
     {
         var view = await _queries.Handle(new GetComplianceReportViewQuery(reportId), cancellationToken);
