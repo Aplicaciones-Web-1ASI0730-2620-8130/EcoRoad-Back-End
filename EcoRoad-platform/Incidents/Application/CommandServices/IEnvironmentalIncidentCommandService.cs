@@ -9,6 +9,8 @@ namespace EcoRoad.Incidents.Application.CommandServices;
 /// </summary>
 public interface IEnvironmentalIncidentCommandService
 {
+    Task<IncidentComment> AddCommentAsync(string incidentId, string text, string authorId,
+        CancellationToken cancellationToken = default);
     /// <summary>Opens an incident from an alert.</summary>
     /// <param name="command">The open command.</param>
     /// <param name="cancellationToken">Token used to cancel the operation.</param>

@@ -738,6 +738,11 @@ namespace EcoRoad.Shared.Infrastructure.Persistence.EntityFrameworkCore.Migratio
                         .HasColumnType("varchar(20)")
                         .HasColumnName("code");
 
+                    b.Property<string>("CommentsJson")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("comments_json");
+
                     b.Property<string>("CompanyId")
                         .IsRequired()
                         .HasMaxLength(36)

@@ -1,4 +1,5 @@
 using EcoRoad.Incidents.Domain.Model.ValueObjects;
+using EcoRoad.Incidents.Domain.Model.Aggregates;
 
 namespace EcoRoad.Incidents.Interfaces.Rest.Resources;
 
@@ -90,6 +91,8 @@ public record CorrectiveActionResource(
 public record FieldEvidenceResource(string Id, string Notes, string? FileUrl, string RegisteredByUserId,
     DateTime RecordedAt, string? FileName, string? ContentType, string? Sha256);
 
+public record AddIncidentCommentResource(string Text);
+
 /// <summary>
 /// Incident returned by the API, with its corrective actions and evidence.
 /// </summary>
@@ -135,7 +138,8 @@ public record IncidentResource(
     string? ClosureNotes,
     DateTime? ClosedAt,
     IReadOnlyList<CorrectiveActionResource> CorrectiveActions,
-    IReadOnlyList<FieldEvidenceResource> FieldEvidences);
+    IReadOnlyList<FieldEvidenceResource> FieldEvidences,
+    IReadOnlyList<IncidentComment> Comments);
 
 /// <summary>
 /// Number of incidents in every column of the board.

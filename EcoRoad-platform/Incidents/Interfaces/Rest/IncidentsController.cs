@@ -1,6 +1,10 @@
 using EcoRoad.Incidents.Application.CommandServices;
+using EcoRoad.Iam.Domain.Model.ValueObjects;
+using EcoRoad.Iam.Infrastructure.Pipeline.Middleware.Attributes;
+using EcoRoad.Iam.Infrastructure.Pipeline.Middleware.Extensions;
 using EcoRoad.Incidents.Application.QueryServices;
 using EcoRoad.Incidents.Domain.Model;
+using EcoRoad.Incidents.Domain.Model.Aggregates;
 using EcoRoad.Incidents.Domain.Model.Commands;
 using EcoRoad.Incidents.Domain.Model.Queries;
 using EcoRoad.Incidents.Domain.Model.ValueObjects;
@@ -20,6 +24,19 @@ namespace EcoRoad.Incidents.Interfaces.Rest;
 [Produces("application/json")]
 public class IncidentsController : ControllerBase
 {
+    [HttpPost("{incidentId}/comments")]
+    [Authorize(Permission.ManageIncidents)]
+    [ProducesResponseType(typeof(IncidentComment), StatusCodes.Status201Created)]
+    public async Task<IActionResult> AddComment(string incidentId, [FromBody] AddIncidentCommentResource resource,
+        CancellationToken cancellationToken)
+    {
+        var actor = HttpContext.GetAuthenticatedUser();
+        var incident = await _queries.Handle(new GetIncidentByIdQuery(incidentId), cancellationToken);
+        if (incident == null || incident.CompanyId != actor.CompanyId)
+            throw new IncidentsRuleException("INCIDENT_NOT_FOUND", "The incident was not found.", DomainErrorKind.NotFound);
+        var comment = await _commands.AddCommentAsync(incidentId, resource.Text, actor.Id, cancellationToken);
+        return Created($"/api/incidents/{incidentId}", comment);
+    }
     private readonly IEnvironmentalIncidentCommandService _commands;
     private readonly IEnvironmentalIncidentQueryService _queries;
 

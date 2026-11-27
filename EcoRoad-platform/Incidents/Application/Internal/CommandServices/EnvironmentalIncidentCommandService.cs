@@ -86,6 +86,15 @@ public class EnvironmentalIncidentCommandService : IEnvironmentalIncidentCommand
         return evidence;
     }
 
+    public async Task<IncidentComment> AddCommentAsync(string incidentId, string text, string authorId,
+        CancellationToken cancellationToken = default)
+    {
+        var incident = await FindIncidentAsync(incidentId, cancellationToken);
+        var comment = incident.AddComment(text, authorId, DateTime.UtcNow);
+        await _unitOfWork.CompleteAsync(cancellationToken);
+        return comment;
+    }
+
     /// <inheritdoc />
     public async Task<EnvironmentalIncident> Handle(
         MarkIncidentAsAttendedCommand command,

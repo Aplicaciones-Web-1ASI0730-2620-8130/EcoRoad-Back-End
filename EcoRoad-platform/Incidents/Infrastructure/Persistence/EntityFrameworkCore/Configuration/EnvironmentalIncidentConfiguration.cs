@@ -117,6 +117,13 @@ public class EnvironmentalIncidentConfiguration : IEntityTypeConfiguration<Envir
             .HasColumnType("varchar(1000)")
             .HasMaxLength(1000);
 
+        builder.Property(incident => incident.CommentsJson)
+            .HasColumnName("comments_json")
+            .HasColumnType("text")
+            .IsRequired();
+
+        builder.Ignore(incident => incident.Comments);
+
         builder.Property(incident => incident.ClosedAt)
             .HasColumnName("closed_at")
             .HasColumnType("datetime");

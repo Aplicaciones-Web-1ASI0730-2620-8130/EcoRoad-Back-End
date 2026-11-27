@@ -2,6 +2,7 @@ using EcoRoad.Incidents.Domain.Model.Entities;
 using EcoRoad.Incidents.Domain.Model.ValueObjects;
 using EcoRoad.Shared.Domain.Model.Entities;
 using EcoRoad.Shared.Domain.Model.Exceptions;
+using System.Text.Json;
 
 namespace EcoRoad.Incidents.Domain.Model.Aggregates;
 
@@ -94,6 +95,22 @@ public class EnvironmentalIncident : IAuditableEntity
 
     /// <summary>Gets the field evidence of the incident.</summary>
     public IReadOnlyCollection<FieldEvidence> FieldEvidences => _fieldEvidences;
+
+    public string CommentsJson { get; private set; } = "[]";
+
+    public IReadOnlyList<IncidentComment> Comments =>
+        JsonSerializer.Deserialize<List<IncidentComment>>(CommentsJson) ?? new List<IncidentComment>();
+
+    public IncidentComment AddComment(string text, string authorId, DateTime now)
+    {
+        if (Status == IncidentStatus.Closed)
+            throw new IncidentsRuleException("INVALID_STATUS", "A closed incident cannot receive comments.", DomainErrorKind.Conflict);
+        var comment = new IncidentComment(Guid.NewGuid().ToString(),
+            IncidentsRules.Require(text, "Comment", 1000, "COMMENT_REQUIRED"),
+            IncidentsRules.Require(authorId, "Author", 36, "COMMENT_REQUIRED"), now);
+        CommentsJson = JsonSerializer.Serialize(Comments.Append(comment));
+        return comment;
+    }
 
     /// <summary>
     /// Opens an incident from an environmental alert.

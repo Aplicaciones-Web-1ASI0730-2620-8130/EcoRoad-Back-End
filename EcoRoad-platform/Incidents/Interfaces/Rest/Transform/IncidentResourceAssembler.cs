@@ -38,7 +38,8 @@ public static class IncidentResourceAssembler
             incident.ClosureNotes,
             incident.ClosedAt,
             incident.CorrectiveActions.OrderBy(action => action.AssignedAt).Select(ToActionResource).ToList(),
-            incident.FieldEvidences.OrderBy(evidence => evidence.RecordedAt).Select(ToEvidenceResource).ToList());
+            incident.FieldEvidences.OrderBy(evidence => evidence.RecordedAt).Select(ToEvidenceResource).ToList(),
+            incident.Comments);
     }
 
     /// <summary>
