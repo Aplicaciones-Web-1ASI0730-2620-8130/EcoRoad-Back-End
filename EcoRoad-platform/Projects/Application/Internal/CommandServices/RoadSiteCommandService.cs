@@ -12,6 +12,59 @@ namespace EcoRoad.Projects.Application.Internal.CommandServices;
 
 public class RoadSiteCommandService : IRoadSiteCommandService
 {
+    public async Task<RoadProject> UpdateProjectAsync(string projectId, string name, string code, string? status,
+        CancellationToken cancellationToken = default)
+    {
+        var project = await _projects.GetByIdAsync(projectId, cancellationToken)
+            ?? throw new ProjectRuleException("Road project was not found.", notFound: true);
+        project.Update(name, code, status);
+        await _projects.UpdateAsync(project, cancellationToken);
+        return await _projects.GetByIdWithSectionsAsync(projectId, cancellationToken) ?? project;
+    }
+
+    public async Task DeleteProjectAsync(string projectId, CancellationToken cancellationToken = default)
+    {
+        var project = await _projects.GetByIdWithSectionsAsync(projectId, cancellationToken)
+            ?? throw new ProjectRuleException("Road project was not found.", notFound: true);
+        if (project.Sections.Count > 0)
+            throw new ProjectRuleException("Remove the road sections before deleting the project.");
+        await _projects.DeleteAsync(projectId, cancellationToken);
+    }
+
+    public async Task<WorkFront> AddWorkFrontAsync(string projectId, string sectionId, string name, string? status,
+        CancellationToken cancellationToken = default)
+    {
+        await FindSectionAsync(projectId, sectionId, cancellationToken);
+        var front = new WorkFront(sectionId, name, status);
+        await _workFronts.AddAsync(front, cancellationToken);
+        return front;
+    }
+
+    public async Task<WorkFront> UpdateWorkFrontAsync(string projectId, string sectionId, string frontId, string name,
+        string? status, CancellationToken cancellationToken = default)
+    {
+        var front = await FindWorkFrontAsync(projectId, sectionId, frontId, cancellationToken);
+        front.Update(name, status);
+        await _workFronts.UpdateAsync(front, cancellationToken);
+        return front;
+    }
+
+    public async Task DeleteWorkFrontAsync(string projectId, string sectionId, string frontId,
+        CancellationToken cancellationToken = default)
+    {
+        await FindWorkFrontAsync(projectId, sectionId, frontId, cancellationToken);
+        await _workFronts.DeleteAsync(frontId, cancellationToken);
+    }
+
+    private async Task<WorkFront> FindWorkFrontAsync(string projectId, string sectionId, string frontId,
+        CancellationToken cancellationToken)
+    {
+        await FindSectionAsync(projectId, sectionId, cancellationToken);
+        var front = await _workFronts.GetByIdAsync(frontId, cancellationToken);
+        if (front == null || front.SectionId != sectionId)
+            throw new ProjectRuleException("Work front was not found.", notFound: true);
+        return front;
+    }
     private readonly IRoadProjectRepository _projects;
     private readonly IRoadSectionRepository _sections;
     private readonly IWorkFrontRepository _workFronts;

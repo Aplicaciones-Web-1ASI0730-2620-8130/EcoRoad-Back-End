@@ -67,6 +67,40 @@ public class ProjectsController : ControllerBase
         }
     }
 
+    [HttpPut("{projectId}")]
+    [Authorize(Permission.ManageProjects)]
+    public async Task<IActionResult> UpdateProject(string projectId, [FromBody] UpdateRoadProjectResource resource,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            if (!await IsOwnProjectAsync(projectId, cancellationToken)) return NotFound();
+            var project = await _commands.UpdateProjectAsync(projectId, resource.Name, resource.Code,
+                resource.Status, cancellationToken);
+            return Ok(RoadProjectResourceFromEntityAssembler.ToResourceFromEntity(project));
+        }
+        catch (ProjectRuleException exception)
+        {
+            return MapRuleException(exception);
+        }
+    }
+
+    [HttpDelete("{projectId}")]
+    [Authorize(Permission.ManageProjects)]
+    public async Task<IActionResult> DeleteProject(string projectId, CancellationToken cancellationToken)
+    {
+        try
+        {
+            if (!await IsOwnProjectAsync(projectId, cancellationToken)) return NotFound();
+            await _commands.DeleteProjectAsync(projectId, cancellationToken);
+            return NoContent();
+        }
+        catch (ProjectRuleException exception)
+        {
+            return MapRuleException(exception);
+        }
+    }
+
     [HttpPost("{projectId}/sections")]
     [Authorize(Permission.ManageProjects)]
     public async Task<IActionResult> ConfigureSection(
@@ -87,6 +121,51 @@ public class ProjectsController : ControllerBase
         {
             return MapRuleException(exception);
         }
+    }
+
+    [HttpPost("{projectId}/sections/{sectionId}/fronts")]
+    [Authorize(Permission.ManageProjects)]
+    public async Task<IActionResult> AddWorkFront(string projectId, string sectionId,
+        [FromBody] RegisterWorkFrontResource resource, CancellationToken cancellationToken)
+    {
+        try
+        {
+            if (!await IsOwnProjectAsync(projectId, cancellationToken)) return NotFound();
+            var front = await _commands.AddWorkFrontAsync(projectId, sectionId, resource.Name,
+                resource.Status, cancellationToken);
+            return Created($"/api/projects/{projectId}/sections/{sectionId}/fronts/{front.Id}",
+                new WorkFrontResource(front.Id, front.Name, front.Status));
+        }
+        catch (ProjectRuleException exception) { return MapRuleException(exception); }
+    }
+
+    [HttpPut("{projectId}/sections/{sectionId}/fronts/{frontId}")]
+    [Authorize(Permission.ManageProjects)]
+    public async Task<IActionResult> UpdateWorkFront(string projectId, string sectionId, string frontId,
+        [FromBody] UpdateWorkFrontResource resource, CancellationToken cancellationToken)
+    {
+        try
+        {
+            if (!await IsOwnProjectAsync(projectId, cancellationToken)) return NotFound();
+            var front = await _commands.UpdateWorkFrontAsync(projectId, sectionId, frontId, resource.Name,
+                resource.Status, cancellationToken);
+            return Ok(new WorkFrontResource(front.Id, front.Name, front.Status));
+        }
+        catch (ProjectRuleException exception) { return MapRuleException(exception); }
+    }
+
+    [HttpDelete("{projectId}/sections/{sectionId}/fronts/{frontId}")]
+    [Authorize(Permission.ManageProjects)]
+    public async Task<IActionResult> DeleteWorkFront(string projectId, string sectionId, string frontId,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            if (!await IsOwnProjectAsync(projectId, cancellationToken)) return NotFound();
+            await _commands.DeleteWorkFrontAsync(projectId, sectionId, frontId, cancellationToken);
+            return NoContent();
+        }
+        catch (ProjectRuleException exception) { return MapRuleException(exception); }
     }
 
     [HttpPut("{projectId}/sections/{sectionId}")]

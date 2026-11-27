@@ -25,6 +25,8 @@ public record RegisterRoadProjectResource(
     string? Status,
     IReadOnlyList<RegisterRoadSectionResource>? Sections);
 
+public record UpdateRoadProjectResource(string Name, string Code, string? Status);
+
 public record RegisterRoadSectionResource(
     string Name,
     double StartKilometer,
@@ -32,6 +34,8 @@ public record RegisterRoadSectionResource(
     IReadOnlyList<RegisterWorkFrontResource>? WorkFronts);
 
 public record RegisterWorkFrontResource(string Name, string? Status);
+
+public record UpdateWorkFrontResource(string Name, string? Status);
 
 public record ConfigureRoadSectionResource(
     string Name,

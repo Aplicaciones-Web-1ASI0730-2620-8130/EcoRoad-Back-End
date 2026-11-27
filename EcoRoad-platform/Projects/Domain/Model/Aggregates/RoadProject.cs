@@ -30,6 +30,13 @@ public class RoadProject
 
     public string Status { get; set; } = string.Empty;
 
+    public void Update(string name, string code, string? status)
+    {
+        Name = ProjectRules.Require(name, "Name", 100);
+        Code = ProjectRules.Require(code, "Code", 50);
+        Status = ProjectRules.RegisteredStatus(status);
+    }
+
     public DateTime CreatedAt { get; set; }
 
     public ICollection<RoadSection> Sections { get; set; } = new List<RoadSection>();

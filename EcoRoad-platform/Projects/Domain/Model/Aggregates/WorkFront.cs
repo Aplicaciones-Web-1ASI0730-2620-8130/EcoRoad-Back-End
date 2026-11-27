@@ -24,5 +24,11 @@ public class WorkFront
 
     public string Status { get; set; } = string.Empty;
 
+    public void Update(string name, string? status)
+    {
+        Name = ProjectRules.Require(name, "Name", 100);
+        Status = ProjectRules.RegisteredStatus(status);
+    }
+
     public RoadSection? Section { get; set; }
 }
