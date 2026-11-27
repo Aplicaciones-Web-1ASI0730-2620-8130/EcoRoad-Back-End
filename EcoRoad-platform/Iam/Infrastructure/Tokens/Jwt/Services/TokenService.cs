@@ -17,6 +17,9 @@ public class TokenService : ITokenService
     /// <summary>Name of the claim that carries the company of the user.</summary>
     public const string CompanyIdClaim = "company_id";
 
+    /// <summary>Name of the repeated claim that describes assigned permissions.</summary>
+    public const string PermissionClaim = "permission";
+
     private readonly TokenSettings _settings;
     private readonly ILogger<TokenService> _logger;
 
@@ -42,8 +45,9 @@ public class TokenService : ITokenService
                 new Claim(ClaimTypes.Email, user.Email),
                 new Claim(ClaimTypes.Role, user.Role.ToString()),
                 new Claim(CompanyIdClaim, user.CompanyId)
-            }),
+            }.Concat(user.Permissions.Select(permission => new Claim(PermissionClaim, permission.ToString())))),
             Issuer = _settings.Issuer,
+            Audience = _settings.Audience,
             Expires = DateTime.UtcNow.AddHours(_settings.ExpirationInHours),
             SigningCredentials = new SigningCredentials(SigningKey(), SecurityAlgorithms.HmacSha256Signature)
         };
@@ -65,7 +69,8 @@ public class TokenService : ITokenService
             IssuerSigningKey = SigningKey(),
             ValidateIssuer = true,
             ValidIssuer = _settings.Issuer,
-            ValidateAudience = false,
+            ValidateAudience = true,
+            ValidAudience = _settings.Audience,
             ValidateLifetime = true,
             ClockSkew = TimeSpan.Zero
         });
@@ -76,7 +81,9 @@ public class TokenService : ITokenService
             return null;
         }
 
-        return result.ClaimsIdentity.FindFirst(ClaimTypes.Sid)?.Value;
+        var userId = result.ClaimsIdentity.FindFirst(ClaimTypes.Sid)?.Value;
+        var companyId = result.ClaimsIdentity.FindFirst(CompanyIdClaim)?.Value;
+        return string.IsNullOrWhiteSpace(userId) || string.IsNullOrWhiteSpace(companyId) ? null : userId;
     }
 
     /// <summary>
