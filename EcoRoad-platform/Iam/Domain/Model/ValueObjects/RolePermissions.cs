@@ -12,6 +12,7 @@ public static class RolePermissions
             [Role.SiteDirector] = new[]
             {
                 Permission.ViewProjects,
+                Permission.ManageProjects,
                 Permission.ConsultSensors,
                 Permission.ConsultIndicators,
                 Permission.ConsultAlerts,

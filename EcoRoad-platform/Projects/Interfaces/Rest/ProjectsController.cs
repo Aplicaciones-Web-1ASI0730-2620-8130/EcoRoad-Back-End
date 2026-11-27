@@ -5,12 +5,16 @@ using EcoRoad.Projects.Domain.Model.Commands;
 using EcoRoad.Projects.Domain.Model.Queries;
 using EcoRoad.Projects.Interfaces.Rest.Resources;
 using EcoRoad.Projects.Interfaces.Rest.Transform;
+using EcoRoad.Iam.Domain.Model.ValueObjects;
+using EcoRoad.Iam.Infrastructure.Pipeline.Middleware.Attributes;
+using EcoRoad.Iam.Infrastructure.Pipeline.Middleware.Extensions;
 using Microsoft.AspNetCore.Mvc;
 
 namespace EcoRoad.Projects.Interfaces.Rest;
 
 [ApiController]
 [Route("api/projects")]
+[Authorize(Permission.ViewProjects)]
 public class ProjectsController : ControllerBase
 {
     private readonly IRoadSiteCommandService _commands;
@@ -25,7 +29,9 @@ public class ProjectsController : ControllerBase
     [HttpGet]
     public async Task<IActionResult> GetProjects(CancellationToken cancellationToken)
     {
-        var projects = await _queries.Handle(new GetAllRoadProjectsQuery(), cancellationToken);
+        var companyId = HttpContext.GetAuthenticatedUser().CompanyId;
+        var projects = (await _queries.Handle(new GetAllRoadProjectsQuery(), cancellationToken))
+            .Where(project => project.CompanyId == companyId);
         return Ok(RoadProjectResourceFromEntityAssembler.ToResourcesFromEntities(projects));
     }
 
@@ -33,7 +39,7 @@ public class ProjectsController : ControllerBase
     public async Task<IActionResult> GetProject(string projectId, CancellationToken cancellationToken)
     {
         var project = await _queries.Handle(new GetRoadProjectByIdQuery(projectId), cancellationToken);
-        if (project == null)
+        if (project == null || project.CompanyId != HttpContext.GetAuthenticatedUser().CompanyId)
         {
             return NotFound(new { message = "Road project was not found." });
         }
@@ -42,13 +48,15 @@ public class ProjectsController : ControllerBase
     }
 
     [HttpPost]
+    [Authorize(Permission.ManageProjects)]
     public async Task<IActionResult> RegisterProject(
         [FromBody] RegisterRoadProjectResource resource,
         CancellationToken cancellationToken)
     {
         try
         {
-            var command = RegisterRoadProjectCommandFromResourceAssembler.ToCommandFromResource(resource);
+            var command = RegisterRoadProjectCommandFromResourceAssembler.ToCommandFromResource(
+                resource with { CompanyId = HttpContext.GetAuthenticatedUser().CompanyId });
             var project = await _commands.Handle(command, cancellationToken);
             var body = RoadProjectResourceFromEntityAssembler.ToResourceFromEntity(project);
             return CreatedAtAction(nameof(GetProject), new { projectId = project.Id }, body);
@@ -60,6 +68,7 @@ public class ProjectsController : ControllerBase
     }
 
     [HttpPost("{projectId}/sections")]
+    [Authorize(Permission.ManageProjects)]
     public async Task<IActionResult> ConfigureSection(
         string projectId,
         [FromBody] ConfigureRoadSectionResource resource,
@@ -67,6 +76,7 @@ public class ProjectsController : ControllerBase
     {
         try
         {
+            if (!await IsOwnProjectAsync(projectId, cancellationToken)) return NotFound();
             var command = ConfigureRoadSectionCommandFromResourceAssembler.ToCommandFromResource(projectId, resource);
             var section = await _commands.Handle(command, cancellationToken);
             return Created(
@@ -80,6 +90,7 @@ public class ProjectsController : ControllerBase
     }
 
     [HttpPut("{projectId}/sections/{sectionId}")]
+    [Authorize(Permission.ManageProjects)]
     public async Task<IActionResult> UpdateSection(
         string projectId,
         string sectionId,
@@ -88,6 +99,7 @@ public class ProjectsController : ControllerBase
     {
         try
         {
+            if (!await IsOwnProjectAsync(projectId, cancellationToken)) return NotFound();
             var command = ConfigureRoadSectionCommandFromResourceAssembler.ToUpdateCommandFromResource(
                 projectId,
                 sectionId,
@@ -102,6 +114,7 @@ public class ProjectsController : ControllerBase
     }
 
     [HttpDelete("{projectId}/sections/{sectionId}")]
+    [Authorize(Permission.ManageProjects)]
     public async Task<IActionResult> DeleteSection(
         string projectId,
         string sectionId,
@@ -109,6 +122,7 @@ public class ProjectsController : ControllerBase
     {
         try
         {
+            if (!await IsOwnProjectAsync(projectId, cancellationToken)) return NotFound();
             await _commands.Handle(new DeleteRoadSectionCommand(projectId, sectionId), cancellationToken);
             return NoContent();
         }
@@ -116,6 +130,12 @@ public class ProjectsController : ControllerBase
         {
             return MapRuleException(exception);
         }
+    }
+
+    private async Task<bool> IsOwnProjectAsync(string projectId, CancellationToken cancellationToken)
+    {
+        var project = await _queries.Handle(new GetRoadProjectByIdQuery(projectId), cancellationToken);
+        return project != null && project.CompanyId == HttpContext.GetAuthenticatedUser().CompanyId;
     }
 
     private IActionResult MapRuleException(ProjectRuleException exception)

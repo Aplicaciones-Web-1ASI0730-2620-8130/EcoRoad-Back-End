@@ -30,5 +30,8 @@ public enum Permission
     GenerateReports = 8,
 
     /// <summary>Invite collaborators and manage their roles, permissions and access.</summary>
-    ManageUsers = 9
+    ManageUsers = 9,
+
+    /// <summary>Create and modify road projects and sections.</summary>
+    ManageProjects = 10
 }

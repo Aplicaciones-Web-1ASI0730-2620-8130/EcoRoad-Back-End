@@ -43,6 +43,7 @@ public class InvitationsController : ControllerBase
     /// <param name="cancellationToken">Token used to cancel the request.</param>
     /// <returns>The invitations, newest first.</returns>
     [HttpGet]
+    [Authorize(Permission.ManageUsers)]
     [ProducesResponseType(typeof(IReadOnlyList<InvitationResource>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetInvitations(
         [FromQuery] InvitationStatus? status,

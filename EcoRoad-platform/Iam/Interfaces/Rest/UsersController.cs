@@ -3,6 +3,7 @@ using EcoRoad.Iam.Application.QueryServices;
 using EcoRoad.Iam.Domain.Model;
 using EcoRoad.Iam.Domain.Model.Commands;
 using EcoRoad.Iam.Domain.Model.Queries;
+using EcoRoad.Iam.Domain.Model.ValueObjects;
 using EcoRoad.Iam.Infrastructure.Pipeline.Middleware.Attributes;
 using EcoRoad.Iam.Infrastructure.Pipeline.Middleware.Extensions;
 using EcoRoad.Iam.Interfaces.Rest.Resources;
@@ -43,6 +44,7 @@ public class UsersController : ControllerBase
     /// <param name="cancellationToken">Token used to cancel the request.</param>
     /// <returns>The collaborators ordered by name.</returns>
     [HttpGet]
+    [Authorize(Permission.ManageUsers)]
     [ProducesResponseType(typeof(IReadOnlyList<UserResource>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetUsers(CancellationToken cancellationToken)
     {
@@ -58,6 +60,7 @@ public class UsersController : ControllerBase
     /// <param name="cancellationToken">Token used to cancel the request.</param>
     /// <returns>The collaborator.</returns>
     [HttpGet("{userId}")]
+    [Authorize(Permission.ManageUsers)]
     [ProducesResponseType(typeof(UserResource), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ErrorResource), StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetUser(string userId, CancellationToken cancellationToken)
