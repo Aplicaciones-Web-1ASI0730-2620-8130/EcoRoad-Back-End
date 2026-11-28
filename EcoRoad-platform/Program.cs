@@ -155,6 +155,7 @@ builder.Services.AddScoped<IncidentsSampleDataSeeder>();
 
 // Commercial and Subscription Management bounded context dependency injection.
 builder.Services.AddScoped<ICompanyAccountRepository, CompanyAccountRepository>();
+builder.Services.AddScoped<CommercialSampleDataSeeder>();
 builder.Services.AddScoped<ISubscriptionRepository, SubscriptionRepository>();
 builder.Services.AddScoped<ICompanyAccountCommandService, CompanyAccountCommandService>();
 builder.Services.AddScoped<ISubscriptionCommandService, SubscriptionCommandService>();
@@ -190,6 +191,9 @@ using (var scope = app.Services.CreateScope())
 
     if (app.Environment.IsDevelopment())
     {
+        var commercialSeeder = scope.ServiceProvider.GetRequiredService<CommercialSampleDataSeeder>();
+        await commercialSeeder.SeedIfEmptyAsync();
+
         var iamSeeder = scope.ServiceProvider.GetRequiredService<IamSampleDataSeeder>();
         await iamSeeder.SeedIfEmptyAsync();
 
