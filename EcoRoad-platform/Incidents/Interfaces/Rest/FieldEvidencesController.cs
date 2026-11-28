@@ -96,7 +96,7 @@ public class FieldEvidencesController : ControllerBase
     [RequestSizeLimit(2_100_000)]
     [ProducesResponseType(typeof(FieldEvidenceResource), StatusCodes.Status201Created)]
     public async Task<IActionResult> UploadEvidence(string incidentId, [FromForm] string notes,
-        [FromForm] IFormFile file, CancellationToken cancellationToken)
+        IFormFile file, CancellationToken cancellationToken)
     {
         var actor = HttpContext.GetAuthenticatedUser();
         await GetOwnedIncidentAsync(incidentId, actor.CompanyId, cancellationToken);
