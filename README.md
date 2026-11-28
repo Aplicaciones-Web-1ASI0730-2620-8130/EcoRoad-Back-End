@@ -75,7 +75,7 @@ de configuración de ASP.NET Core.
 
 La variable de entorno correspondiente es:
 
-`ConnectionStrings\_\_DefaultConnection`
+`ConnectionStrings__DefaultConnection`
 
 Las credenciales y cadenas de conexión reales no deben
 publicarse en el repositorio.
