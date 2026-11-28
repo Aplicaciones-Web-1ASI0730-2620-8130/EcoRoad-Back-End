@@ -57,6 +57,17 @@ public class IamSampleDataSeeder
     {
         if (await _users.ExistsByCompanyIdAsync(DemoCompanyId, cancellationToken))
         {
+            // Older local databases were seeded before ManageProjects existed.
+            var existingAdministrator = await _users.FindByCompanyIdAndEmailAsync(
+                DemoCompanyId, "c.mendoza@empresa.pe", cancellationToken);
+            if (existingAdministrator is { Role: Role.CompanyAdmin } &&
+                !existingAdministrator.Permissions.Contains(Permission.ManageProjects))
+            {
+                existingAdministrator.UpdatePermissions(existingAdministrator.Permissions.Append(Permission.ManageProjects));
+                _users.Update(existingAdministrator);
+                await _unitOfWork.CompleteAsync(cancellationToken);
+            }
+
             return;
         }
 
