@@ -84,6 +84,26 @@ Importante: el inicio de la aplicación puede ejecutar migraciones
 de Entity Framework Core. Por ello, las pruebas locales deben
 utilizar una base de datos de desarrollo aislada.
 
+## Documentación de la API
+
+El backend publica el documento OpenAPI en `/openapi/v1.json` y la
+referencia interactiva Scalar en `/scalar`. Los controladores del
+código son la fuente para comprobar métodos, cuerpos y respuestas.
+
+## Datos de demostración
+
+Los datos de ejemplo automáticos se cargan únicamente en el entorno
+`Development`. En un entorno desplegado, como Railway, las cuentas
+y los proyectos deben registrarse desde la aplicación o por la API.
+
+Para poblar un entorno con proyectos de demostración, el repositorio
+del frontend incluye `npm run seed:demo`. El script usa la API pública
+con una cuenta de administrador de empresa y crea proyectos con el
+prefijo `DEMO` (proyecto, tramos, puntos, sensores, mediciones,
+alerta, incidencia con evidencia y reporte PDF). Omite los códigos
+que ya existen. Todo lo que registra se guarda en la base MySQL del
+entorno al que apunta la API.
+
 ## Integración con el frontend
 
 El backend proporciona los endpoints REST utilizados por
